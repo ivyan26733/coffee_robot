@@ -1,0 +1,26 @@
+Panels:
+  - {Class: rviz_common/Displays, Name: Displays}
+Visualization Manager:
+  Class: ""
+  Global Options: {Fixed Frame: map, Background Color: 48; 48; 48}
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Enabled: true
+      Topic: {Value: /map, Durability Policy: Transient Local, Reliability Policy: Reliable}
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Topic: {Value: /robot_description, Durability Policy: Transient Local}
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR
+      Enabled: true
+      Size (m): 0.06
+      Color Transformer: FlatColor
+      Color: 255; 60; 60
+      Topic: {Value: /scan, Reliability Policy: Best Effort}
+  Tools:
+    - {Class: rviz_default_plugins/MoveCamera}
+  Views:
+    Current: {Class: rviz_default_plugins/TopDownOrtho, Name: Current View, Scale: 38, X: 11, Y: 6}
+Window Geometry: {Width: 1200, Height: 800}

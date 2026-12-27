@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(coffee_robot_sim)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch worlds config models DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/odom_check.py scripts/make_office.py scripts/obstacle.py scripts/people.py scripts/camera_light.py DESTINATION lib/${PROJECT_NAME})
+ament_package()

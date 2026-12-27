@@ -1,0 +1,10 @@
+# PLACES THE ROBOT KNOWS: name: [x, y, direction in degrees]
+# Metres on the map. Direction 0 = facing right on the map, 90 = facing up.
+# Deliveries stop outside the door, as agreed. go_to.py reads this file.
+places:
+  dock: [1.0, 1.0, 0]
+  kitchen: [5.0, 4.5, 90]
+  cabin_a: [10.5, 1.0, 90]
+  cabin_b: [5.0, 13.0, -90]
+  conference_room: [14.5, 13.0, -90]
+  water_cooler: [9.0, 12.9, 90]

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order coffee</title><link rel="stylesheet" href="/style.css">
+</head>
+<body><main>
+<h1>Office coffee</h1>
+<p class="soft">The robot brings it to your door.</p>
+
+<form class="card" id="form">
+  <label>Your name <input id="name" maxlength="40" required autocomplete="name"></label>
+  <label>Drink <select id="drink"></select></label>
+  <label>Where are you? <select id="place"></select></label>
+  <button class="wide">Order</button>
+  <p class="error" id="error" role="alert"></p>
+</form>
+
+<section class="card" id="order" hidden>
+  <p class="big" id="message" role="status"></p>
+  <p class="soft" id="details"></p>
+  <button class="wide" id="taken" hidden>I took my drink</button>
+  <button class="plain wide" id="cancel" hidden>Cancel order</button>
+  <button class="plain wide" id="again" hidden>Order again</button>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const nice = text => (text[0].toUpperCase() + text.slice(1)).replaceAll('_', ' ');
+let id = localStorage.getItem('order'), lastMessage = '';
+$('name').value = localStorage.getItem('name') || '';
+
+const post = (path, data) => fetch(path, {
+  method: 'POST', headers: {'X-Coffee': '1', 'Content-Type': 'application/json'},
+  body: JSON.stringify(data || {})});
+
+function beep() {   // a short sound; browsers allow it after the first click on the page
+  try {
+    const audio = new AudioContext(), tone = audio.createOscillator();
+    tone.connect(audio.destination); tone.start(); tone.stop(audio.currentTime + 0.3);
+  } catch {}
+  navigator.vibrate?.(300);
+}
+
+function show(order) {
+  $('form').hidden = !!order; $('order').hidden = !order;
+  if (!order) { document.title = 'Order coffee'; return; }
+  const finished = ['DONE', 'RETURNED', 'CANCELLED'].includes(order.state);
+  if (order.message !== lastMessage) {
+    $('message').textContent = order.message;
+    if (lastMessage && order.state === 'ARRIVED') beep();
+    lastMessage = order.message;
+  }
+  document.title = order.state === 'ARRIVED' ? '☕ Your drink is here!' : order.message;
+  $('details').textContent = `${order.drink} for ${order.name}, ${nice(order.place)} (order ${order.id})`;
+  $('taken').hidden = order.state !== 'ARRIVED';
+  $('cancel').hidden = !['QUEUED', 'LOADING'].includes(order.state);
+  $('again').hidden = !finished;
+}
+
+async function refresh() {
+  if (!id) return show(null);
+  try {
+    const reply = await fetch('/api/orders/' + id);
+    if (reply.status === 404) { id = null; localStorage.removeItem('order'); return show(null); }
+    show((await reply.json()).order);
+  } catch { $('message').textContent = lastMessage = 'No connection to the robot. Trying again …'; }
+}
+
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  localStorage.setItem('name', $('name').value);
+  const reply = await post('/api/orders',
+    {name: $('name').value, drink: $('drink').value, place: $('place').value});
+  const data = await reply.json();
+  $('error').textContent = reply.ok ? '' : data.error;
+  if (reply.ok) { id = data.id; localStorage.setItem('order', id); show(data); }
+};
+$('taken').onclick = async () => { await post(`/api/orders/${id}/taken`); refresh(); };
+$('cancel').onclick = async () => { await post(`/api/orders/${id}/cancel`); refresh(); };
+$('again').onclick = () => { id = null; lastMessage = ''; localStorage.removeItem('order'); show(null); };
+
+fetch('/api/menu').then(reply => reply.json()).then(menu => {
+  for (const drink of menu.drinks) $('drink').add(new Option(drink));
+  for (const place of menu.places) $('place').add(new Option(nice(place), place));
+});
+refresh(); setInterval(refresh, 1000);
+</script></body></html>

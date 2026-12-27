@@ -1,0 +1,36 @@
+# Files Git should NOT save: they are made automatically or are private.
+
+# Made by "colcon build". Anyone can recreate them from src/.
+/build/
+/install/
+/log/
+
+# Python's temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Order database (real orders do not belong on GitHub)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Passwords and personal settings
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Editor and system files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Logs and ROS recordings (can become huge)
+*.log
+*.mcap
+*.db3

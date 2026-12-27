@@ -1,0 +1,19 @@
+# SPECIAL ZONES, marked by hand on the map. In a real office, measure them with a tape.
+# Units are metres in map coordinates. After editing: ros2 run coffee_robot_navigation make_zones.py
+
+# Glass the LiDAR cannot see: never drive here. Each line is [x1, y1, x2, y2].
+glass:
+  - [17.0, 12.0, 20.5, 12.0]   # conference room front
+glass_margin: 0.10             # also keep this far away on each side
+
+# Private rooms: the robot delivers outside the door, so it never needs to go in.
+# Each line is a rectangle [x1, y1, x2, y2]. Only the kitchen is left out.
+private:
+  - [8.0, 2.0, 22.0, 7.0]      # cabin A and the open workspace
+  - [2.0, 7.0, 22.0, 12.0]     # cabin B, the store and the conference room
+
+# Drive slowly here: [centre x, centre y, length in x, length in y]
+slow:
+  - [5.0, 2.0, 1.0, 1.6]       # raised strip at the kitchen door
+  - [23.0, 7.0, 2.0, 1.6]      # raised strip across the east corridor
+slow_percent: 45               # percentage of normal speed

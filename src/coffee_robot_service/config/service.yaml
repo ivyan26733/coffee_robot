@@ -1,0 +1,10 @@
+# COFFEE SERVICE SETTINGS. Times are in seconds.
+drinks: [Coffee, Espresso, Cappuccino, Tea]
+cups: 2                       # how many the robot can carry
+not_for_delivery: [dock, kitchen]   # every other place in places.yaml can be chosen
+
+loading_reminder: 120         # kitchen has not pressed "loaded": remind them
+loading_timeout: 600          # ... and give up
+pickup_reminder: 120          # nobody took the cup: remind them
+pickup_timeout: 300           # ... and take it back to the kitchen
+blocked_wait: 60              # way is blocked: wait for help, then try once more

@@ -1,0 +1,68 @@
+# THE OFFICE FLOOR PLAN: the single source of truth.
+# make_office.py turns this into the Gazebo world, and check_map.py compares the robot's
+# map with it. After editing, run: ros2 run coffee_robot_sim make_office.py
+#
+# Units are metres. x goes right (east), y goes up (north). The bottom-left inside corner
+# of the building is (0, 0). A 2 m wide corridor runs all the way round a block of rooms:
+#
+#   y=14 +--------------------------------------------------+
+#        |            corridor (north)                       |
+#   y=12 |  +--door--+--------+------door----GLASS-------+   |
+#        |  | cabin B| store  |      conference room     |   |
+#   y=7  |  +--------+---+----+-----+--------------------+   |
+#        |  | kitchen    | cabin A  |  open workspace    |   |
+#   y=2  |  +---door-----+--door----+---door-------------+   |
+#        |  (dock)      corridor (south)                     |
+#   y=0  +--------------------------------------------------+
+#       x=0 2         8          13                     22  24
+
+wall_height: 1.2
+wall_thickness: 0.1
+
+# Each wall is a straight line: [x1, y1, x2, y2]. A gap between two walls is a door.
+walls:
+  # Outside walls
+  - [0, 0, 24, 0]
+  - [24, 0, 24, 14]
+  - [24, 14, 0, 14]
+  - [0, 14, 0, 0]
+  # South face of the rooms, with doors at x = 5, 10.5 and 14.5
+  - [2, 2, 4.5, 2]
+  - [5.5, 2, 10, 2]
+  - [11, 2, 14, 2]
+  - [15, 2, 22, 2]
+  # East and west faces
+  - [22, 2, 22, 12]
+  - [2, 2, 2, 12]
+  # North face, with doors at x = 5 and 14.5. The gap from 17 to 20.5 is glass.
+  - [2, 12, 4.5, 12]
+  - [5.5, 12, 14, 12]
+  - [15, 12, 17, 12]
+  - [20.5, 12, 22, 12]
+  # Walls between rooms
+  - [2, 7, 22, 7]
+  - [8, 2, 8, 12]
+  - [13, 2, 13, 7]
+  - [12, 7, 12, 12]
+
+# Glass: solid to bump into, but invisible to the LiDAR and the depth camera
+glass:
+  - [17, 12, 20.5, 12]
+
+# Raised strips on the floor: [centre x, centre y, length in x, length in y]
+threshold_height: 0.008
+thresholds:
+  - [5, 2, 1.0, 0.08]        # kitchen door
+  - [23, 7, 1.9, 0.08]       # right across the east corridor
+
+# Furniture: name: [centre x, centre y, length in x, length in y, height]
+furniture:
+  kitchen_counter: [3.6, 6.6, 2.8, 0.6, 0.9]
+  kitchen_fridge: [7.5, 6.5, 0.7, 0.7, 1.2]
+  cabin_a_desk: [11.8, 5.5, 0.8, 1.6, 0.75]
+  cabin_b_desk: [3.0, 9.0, 0.8, 1.6, 0.75]
+  workspace_desks: [18, 5, 3.0, 1.2, 0.75]
+  conference_table: [17.5, 9.3, 3.6, 1.2, 0.75]
+  corridor_cabinet: [15.5, 0.3, 1.2, 0.4, 1.1]
+  corridor_plant: [23.6, 9.5, 0.4, 0.4, 1.0]
+  water_cooler: [9.0, 13.7, 0.4, 0.4, 1.1]

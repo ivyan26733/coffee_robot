@@ -1,0 +1,34 @@
+# MARKERS: printed squares (AprilTags) low on the walls. Seeing one tells the robot roughly
+# where it is, even where all walls look the same. The laser then finds the exact spot.
+# After editing: ros2 run coffee_robot_navigation make_markers.py
+#
+# number: [x, y, direction it faces in degrees]   0 = right, 90 = up, 180 = left, -90 = down
+size: 0.16        # length of the BLACK square in metres. Measure it after printing!
+height: 0.30      # middle of the marker above the floor, in metres
+markers:
+  0: [0.05, 1.0, 0]            # behind the dock
+  # South corridor
+  1: [3.0, 0.05, 90]
+  2: [7.5, 1.95, -90]
+  3: [12.5, 0.05, 90]
+  4: [17.5, 1.95, -90]
+  5: [21.0, 0.05, 90]
+  # East corridor
+  6: [23.95, 4.5, 180]
+  7: [22.05, 9.0, 0]
+  # North corridor
+  8: [21.5, 13.95, -90]
+  9: [16.0, 12.05, 90]
+  10: [11.5, 13.95, -90]
+  11: [7.5, 12.05, 90]
+  12: [3.0, 13.95, -90]
+  # West corridor
+  13: [0.05, 10.0, 0]
+  14: [1.95, 6.0, 180]
+  # Inside the rooms
+  15: [8.05, 4.5, 0]           # cabin A
+  16: [13.05, 4.5, 0]          # workspace
+  17: [21.95, 4.0, 180]        # workspace, far end
+  18: [7.95, 10.0, 180]        # cabin B
+  19: [12.05, 9.5, 0]          # conference room
+  20: [21.95, 9.3, 180]        # conference room, far end

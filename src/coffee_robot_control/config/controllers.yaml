@@ -1,0 +1,54 @@
+# THE DRIVING RULES
+# Turns "move forward at 0.3 m/s" into a spin speed for each wheel.
+# Units: metres, seconds, radians (3.14 radians = half a turn).
+
+# The manager loads the controllers below and runs them 100 times a second.
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    # Publishes how far each wheel has turned, so RViz can draw the wheels.
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    # Drives the two wheels. "Diff drive" = steer by spinning them at different speeds.
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    # Must match coffee_robot.urdf.xacro
+    wheel_separation: 0.42
+    wheel_radius: 0.08
+
+    # Names used for position tracking. "odom" is the spot where the robot started;
+    # "base_footprint" is the point on the floor under the robot's centre.
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    # Off, because the EKF (coffee_robot_localization) publishes this transform instead
+    enable_odom_tf: false
+    # Use the speed measured at the wheels. The default (true) works speed out from
+    # position changes, and uneven timing made it read about 4% too fast.
+    position_feedback: false
+    # How unsure we are, in order: x, y, z, roll, pitch, yaw. Small = trust it.
+    # The huge values mean "wheels cannot measure this" (height and tilt).
+    pose_covariance_diagonal: [0.001, 0.001, 1.0e6, 1.0e6, 1.0e6, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 1.0e6, 1.0e6, 1.0e6, 0.01]
+
+    # Stop if commands go silent for this long
+    cmd_vel_timeout: 0.5
+    # Gentle limits so coffee stays in the cup
+    # linear.x = forward/backward (m/s). angular.z = turning (rad/s).
+    # Signs matter: slowing down while going forward is a negative acceleration.
+    linear.x.max_velocity: 0.5
+    linear.x.min_velocity: -0.2
+    linear.x.max_acceleration: 0.5
+    linear.x.max_deceleration: -0.5
+    linear.x.max_acceleration_reverse: -0.5
+    linear.x.max_deceleration_reverse: 0.5
+    angular.z.max_velocity: 1.2
+    angular.z.min_velocity: -1.2
+    angular.z.max_acceleration: 1.5
+    angular.z.max_deceleration: -1.5
+    angular.z.max_acceleration_reverse: -1.5
+    angular.z.max_deceleration_reverse: 1.5

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen</title><link rel="stylesheet" href="/style.css">
+</head>
+<body><main>
+<h1>Kitchen</h1>
+<p class="soft">Put the cup on the robot, then press “Loaded”.</p>
+<section class="card" id="robot">
+  <p class="big" id="status" role="status"></p>
+  <button id="clear" hidden>The way is clear, try again</button>
+</section>
+<div id="orders"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const nice = text => (text[0].toUpperCase() + text.slice(1)).replaceAll('_', ' ');
+const LABEL = {QUEUED: 'In the queue', LOADING: 'Make this now', ON_THE_WAY: 'On the way',
+  ARRIVED: 'Waiting at the door', RETURNING: 'Coming back', DONE: 'Delivered',
+  RETURNED: 'Came back', CANCELLED: 'Cancelled'};
+const post = path => fetch(path, {method: 'POST', headers: {'X-Coffee': '1'}}).then(refresh);
+let drawn = '';
+
+function button(text, path, plain) {
+  const b = document.createElement('button');
+  b.textContent = text; b.className = plain ? 'plain' : ''; b.onclick = () => post(path);
+  return b;
+}
+
+async function refresh() {
+  let data;
+  try { data = await (await fetch('/api/status')).json(); }
+  catch { $('status').textContent = 'No connection to the robot'; return; }
+  $('status').textContent = data.robot;
+  $('robot').classList.toggle('alert', data.needs_help);
+  $('clear').hidden = !data.needs_help;
+  const now = JSON.stringify(data.orders);
+  if (now === drawn) return;      // nothing changed: do not redraw under the mouse
+  drawn = now;
+  $('orders').replaceChildren(...data.orders.map(order => {
+    const card = document.createElement('div'); card.className = 'card row';
+    const text = document.createElement('p');
+    // textContent, never innerHTML: names are typed by people and must stay plain text
+    text.textContent = `${order.id}. ${order.drink} for ${order.name}, ${nice(order.place)}: ${LABEL[order.state]}`;
+    card.append(text);
+    if (order.state === 'LOADING') card.append(button('Loaded', `/api/orders/${order.id}/loaded`));
+    if (['QUEUED', 'LOADING'].includes(order.state))
+      card.append(button('Cancel', `/api/orders/${order.id}/cancel`, true));
+    return card;
+  }));
+}
+$('clear').onclick = () => post('/api/clear');
+refresh(); setInterval(refresh, 1000);
+</script></body></html>

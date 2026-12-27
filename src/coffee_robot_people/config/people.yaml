@@ -1,0 +1,13 @@
+# HOW THE ROBOT BEHAVES NEAR PEOPLE
+top_speed: 0.45          # m/s, the same as in nav2.yaml
+near_speed: 0.15         # m/s, when somebody is very close
+near: 1.2                # metres: closer than this = near_speed
+far: 3.5                 # metres: further than this = no slowing down
+look_ahead: 2.0          # seconds: also slow down for where a person WILL be by then
+blind_speed: 0.22        # m/s, when the camera sends nothing: drive carefully
+
+# Finding people
+confidence: 0.45         # how sure the AI must be, from 0 to 1
+max_distance: 7.0        # metres, the depth camera is not reliable further away
+pictures_per_second: 4   # every picture costs about 0.2 s of work on two processor cores
+dark: 25                 # average brightness (0-255) below which infrared is used

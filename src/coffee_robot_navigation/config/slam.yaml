@@ -1,0 +1,50 @@
+# THE MAP MAKER (SLAM = Simultaneous Localization And Mapping)
+# It matches each LiDAR scan with the earlier ones, works out how the robot moved between
+# them, and draws the walls. Settings not listed here keep their defaults.
+slam_toolbox:
+  ros__parameters:
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+
+    # While mapping, (0, 0) is wherever the robot started. save_map.py shifts the saved map
+    # so that its coordinates match the floor plan.
+
+    resolution: 0.05             # each map square is 5 cm
+    min_laser_range: 0.1         # our LiDAR's limits, in metres
+    max_laser_range: 12.0
+    map_update_interval: 2.0     # redraw the map every 2 seconds
+    transform_publish_period: 0.02
+
+    # Use a new scan only after moving 0.3 m or turning 0.3 rad (17 degrees)
+    minimum_travel_distance: 0.3
+    minimum_travel_heading: 0.3
+
+    # Loop closing: when the robot returns to a place it knows, it corrects the whole map.
+    do_loop_closing: true
+    loop_search_maximum_distance: 4.0
+
+    # How it lines up a new scan with earlier ones. We compared settings by replaying one
+    # recorded drive: these cut the worst drift from 81 cm to 16 cm.
+    # Search only near where the wheels + gyro say we are:
+    correlation_search_space_dimension: 0.3            # metres
+    coarse_search_angle_offset: 0.1                    # radians each way
+    coarse_angle_resolution: 0.0175
+    correlation_search_space_smear_deviation: 0.03     # demand a sharp match (metres)
+    # Prefer matches close to the wheel + gyro estimate:
+    distance_variance_penalty: 0.1
+    angle_variance_penalty: 0.1
+    minimum_distance_penalty: 0.3
+    minimum_angle_penalty: 0.3
+    # Compare with more of the recent scans, not only the last few:
+    scan_buffer_size: 30
+    scan_buffer_maximum_scan_distance: 20.0
+
+    # Loop closure: "I have been here before". Room corners look alike, and a wrong match once
+    # bent the map by 2 m. So demand strong proof, and look only nearby, because the drift is
+    # small.
+    loop_match_minimum_response_coarse: 0.6            # 0 to 1, default 0.35
+    loop_match_minimum_response_fine: 0.75             # default 0.45
+    loop_search_space_dimension: 2.0                   # metres, default 8

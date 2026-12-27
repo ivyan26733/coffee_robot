@@ -1,0 +1,24 @@
+# THE TRANSLATOR
+# Gazebo and ROS 2 are separate systems with their own message formats. Each line
+# copies one kind of message from Gazebo to ROS (GZ_TO_ROS).
+# Wheel commands are not here: they go through ros2_control instead.
+
+# Simulated time, so every program agrees what time it is inside the simulation
+- {ros_topic_name: /clock, gz_topic_name: /clock, ros_type_name: rosgraph_msgs/msg/Clock, gz_type_name: gz.msgs.Clock, direction: GZ_TO_ROS}
+# LiDAR distances
+- {ros_topic_name: /scan, gz_topic_name: /scan, ros_type_name: sensor_msgs/msg/LaserScan, gz_type_name: gz.msgs.LaserScan, direction: GZ_TO_ROS}
+# Turning speed and acceleration, "raw" because the gyro bias is not removed yet
+- {ros_topic_name: /imu/data_raw, gz_topic_name: /imu/data, ros_type_name: sensor_msgs/msg/Imu, gz_type_name: gz.msgs.IMU, direction: GZ_TO_ROS}
+# Normal colour picture. "lazy" = only made when something is watching, to save power.
+- {ros_topic_name: /camera/image, gz_topic_name: /camera/image, ros_type_name: sensor_msgs/msg/Image, gz_type_name: gz.msgs.Image, direction: GZ_TO_ROS, lazy: true}
+# Sharper colour picture and the lens details, for reading the markers
+- {ros_topic_name: /colour/image, gz_topic_name: /colour/image, ros_type_name: sensor_msgs/msg/Image, gz_type_name: gz.msgs.Image, direction: GZ_TO_ROS, lazy: true}
+- {ros_topic_name: /colour/camera_info, gz_topic_name: /colour/camera_info, ros_type_name: sensor_msgs/msg/CameraInfo, gz_type_name: gz.msgs.CameraInfo, direction: GZ_TO_ROS, lazy: true}
+# 3D points from the depth camera
+- {ros_topic_name: /camera/points, gz_topic_name: /camera/points, ros_type_name: sensor_msgs/msg/PointCloud2, gz_type_name: gz.msgs.PointCloudPacked, direction: GZ_TO_ROS, lazy: true}
+# People camera. camera_light.py makes the final colour and infrared pictures from lit_image.
+- {ros_topic_name: /people_camera/lit_image, gz_topic_name: /people_camera/image, ros_type_name: sensor_msgs/msg/Image, gz_type_name: gz.msgs.Image, direction: GZ_TO_ROS, lazy: true}
+- {ros_topic_name: /people_camera/depth, gz_topic_name: /people_camera/depth_image, ros_type_name: sensor_msgs/msg/Image, gz_type_name: gz.msgs.Image, direction: GZ_TO_ROS, lazy: true}
+- {ros_topic_name: /people_camera/camera_info, gz_topic_name: /people_camera/camera_info, ros_type_name: sensor_msgs/msg/CameraInfo, gz_type_name: gz.msgs.CameraInfo, direction: GZ_TO_ROS, lazy: true}
+# The TRUE position. A real robot never has this; use it only for testing.
+- {ros_topic_name: /ground_truth/odom, gz_topic_name: /ground_truth/odom, ros_type_name: nav_msgs/msg/Odometry, gz_type_name: gz.msgs.Odometry, direction: GZ_TO_ROS}
